@@ -393,7 +393,47 @@ a { color: inherit; text-decoration: none; }
 .suggest-mention button small { margin-left: auto; color: var(--faint); font-size: 10.5px; }
 
 /* 设置弹窗 */
-.settings { width: min(100%, 400px); }
+.modal.settings {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 860px);
+  max-height: calc(100dvh - 40px);
+  padding: 0;
+  overflow: hidden;
+}
+.settings-header {
+  flex: none;
+  padding: 18px 56px 16px 24px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.settings-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 24px;
+  min-height: 0;
+  padding: 20px 24px 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.settings-column + .settings-column {
+  border-inline-start: 1px solid var(--line-soft);
+  padding-inline-start: 24px;
+}
+.settings-column > .settings-block:first-child { margin-top: 0; }
+@media (max-width: 640px) {
+  .settings-header { padding-inline-start: 18px; }
+  .settings-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding: 18px;
+  }
+  .settings-column + .settings-column {
+    border-inline-start: 0;
+    border-top: 1px solid var(--line-soft);
+    padding-inline-start: 0;
+    padding-top: 18px;
+  }
+}
 .settings h2 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -.4px; }
 .settings-block { margin-top: 20px; }
 .settings-block .field { margin: 0 0 7px; }

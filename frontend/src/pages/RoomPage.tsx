@@ -1558,49 +1558,56 @@ export default function RoomPage() {
     {settingsOpen && <div className="overlay" onClick={() => setSettingsOpen(false)}>
       <section className="modal settings" role="dialog" aria-modal="true" aria-labelledby="settings-title" onClick={(event) => event.stopPropagation()}>
         <button className="icon-btn modal-close" onClick={() => setSettingsOpen(false)} aria-label="关闭设置"><X size={17} /></button>
-        <p className="eyebrow">房间设置</p>
-        <h2 id="settings-title">设置</h2>
-        <div className="settings-block">
-          <label className="field" htmlFor="model-select">讨论模型</label>
-          <select id="model-select" value={room.model} disabled={!identity.owner_token || Boolean(room.closed_at) || modelSaving || room.available_models.length < 2} onChange={(event) => void changeModel(event.target.value)}>
-            {room.available_models.map((model) => <option key={model} value={model}>{model}</option>)}
-          </select>
-          <p className="field-note">{identity.owner_token ? "切换后仅影响之后的新调用；切到预设模型会清除下面的自定义配置。" : "只有房主可以切换模型。"}</p>
-        </div>
-        <div className="settings-block">
-          <p className="field">自定义大模型</p>
-          <p className="field-note">{llmIsCustom ? "当前房间正在用下面的自定义配置。" : "不填就用服务器默认配置；填了之后，这个房间的 AI 调用都走自定义地址。"}</p>
-          <label className="field" htmlFor="llm-base-url">API 地址</label>
-          <input id="llm-base-url" type="url" value={llmBaseUrl} disabled={!identity.owner_token || Boolean(room.closed_at) || llmLoading} onChange={(event) => setLlmBaseUrl(event.target.value)} placeholder="https://api.deepseek.com/v1" autoComplete="off" />
-          <label className="field" htmlFor="llm-api-key">API 密钥</label>
-          <input id="llm-api-key" type="password" value={llmApiKey} disabled={!identity.owner_token || Boolean(room.closed_at) || llmLoading} onChange={(event) => setLlmApiKey(event.target.value)} placeholder={llmKeyConfigured ? "已配置，留空表示沿用" : "sk-..."} autoComplete="off" />
-          <label className="field" htmlFor="llm-model">模型名称</label>
-          <input id="llm-model" type="text" value={llmModel} disabled={!identity.owner_token || Boolean(room.closed_at) || llmLoading} onChange={(event) => setLlmModel(event.target.value)} placeholder="deepseek-chat" autoComplete="off" />
-          <div className="llm-config-actions">
-            <button className="btn" disabled={!identity.owner_token || Boolean(room.closed_at) || llmTesting || llmSaving} onClick={() => void testLlmConfig()}>{llmTesting ? "测试中…" : "测试连接"}</button>
-            <button className="btn btn-primary" disabled={!identity.owner_token || Boolean(room.closed_at) || llmTesting || llmSaving} onClick={() => void saveLlmConfig()}>{llmSaving ? "保存中…" : "保存配置"}</button>
-            {llmIsCustom && <button className="btn" disabled={!identity.owner_token || Boolean(room.closed_at) || llmTesting || llmSaving} onClick={() => void clearLlmConfig()}>恢复服务器默认</button>}
+        <header className="settings-header">
+          <h2 id="settings-title">房间设置</h2>
+        </header>
+        <div className="settings-body">
+          <div className="settings-column">
+            <div className="settings-block">
+              <label className="field" htmlFor="model-select">讨论模型</label>
+              <select id="model-select" value={room.model} disabled={!identity.owner_token || Boolean(room.closed_at) || modelSaving || room.available_models.length < 2} onChange={(event) => void changeModel(event.target.value)}>
+                {room.available_models.map((model) => <option key={model} value={model}>{model}</option>)}
+              </select>
+              <p className="field-note">{identity.owner_token ? "切换后仅影响之后的新调用；切到预设模型会清除下面的自定义配置。" : "只有房主可以切换模型。"}</p>
+            </div>
+            <div className="settings-block">
+              <p className="field">自定义大模型</p>
+              <p className="field-note">{llmIsCustom ? "当前房间正在用下面的自定义配置。" : "不填就用服务器默认配置；填了之后，这个房间的 AI 调用都走自定义地址。"}</p>
+              <label className="field" htmlFor="llm-base-url">API 地址</label>
+              <input id="llm-base-url" type="url" value={llmBaseUrl} disabled={!identity.owner_token || Boolean(room.closed_at) || llmLoading} onChange={(event) => setLlmBaseUrl(event.target.value)} placeholder="https://api.deepseek.com/v1" autoComplete="off" />
+              <label className="field" htmlFor="llm-api-key">API 密钥</label>
+              <input id="llm-api-key" type="password" value={llmApiKey} disabled={!identity.owner_token || Boolean(room.closed_at) || llmLoading} onChange={(event) => setLlmApiKey(event.target.value)} placeholder={llmKeyConfigured ? "已配置，留空表示沿用" : "sk-..."} autoComplete="off" />
+              <label className="field" htmlFor="llm-model">模型名称</label>
+              <input id="llm-model" type="text" value={llmModel} disabled={!identity.owner_token || Boolean(room.closed_at) || llmLoading} onChange={(event) => setLlmModel(event.target.value)} placeholder="deepseek-chat" autoComplete="off" />
+              <div className="llm-config-actions">
+                <button className="btn" disabled={!identity.owner_token || Boolean(room.closed_at) || llmTesting || llmSaving} onClick={() => void testLlmConfig()}>{llmTesting ? "测试中…" : "测试连接"}</button>
+                <button className="btn btn-primary" disabled={!identity.owner_token || Boolean(room.closed_at) || llmTesting || llmSaving} onClick={() => void saveLlmConfig()}>{llmSaving ? "保存中…" : "保存配置"}</button>
+                {llmIsCustom && <button className="btn" disabled={!identity.owner_token || Boolean(room.closed_at) || llmTesting || llmSaving} onClick={() => void clearLlmConfig()}>恢复服务器默认</button>}
+              </div>
+              {llmMessage && <p className="field-note">{llmMessage}</p>}
+              {!identity.owner_token && <p className="field-note">只有房主可以设置大模型。</p>}
+            </div>
           </div>
-          {llmMessage && <p className="field-note">{llmMessage}</p>}
-          {!identity.owner_token && <p className="field-note">只有房主可以设置大模型。</p>}
+          <div className="settings-column">
+            <div className="settings-block">
+              <p className="field">红队质疑</p>
+              <button className="red-team-setting" disabled={!identity.owner_token || Boolean(room.closed_at)} onClick={() => void toggleRedTeam()}>
+                <span><b>{room.red_team_enabled ? "已开启" : "已关闭"}</b><small>收敛阶段自动审查最多 {room.red_team_count}/3 次；也可用 /挑战 手动审查。</small></span>
+                <span className={`setting-switch ${room.red_team_enabled ? "setting-switch-on" : ""}`} aria-hidden="true"><i /></span>
+              </button>
+              {!identity.owner_token && <p className="field-note">只有房主可以修改红队设置。</p>}
+            </div>
+            <div className="settings-usage"><b>本次讨论用量</b><span>{(usage?.total_tokens || 0).toLocaleString("zh-CN")} tokens</span><small>{usage?.cost_configured ? `估算费用 ¥${usage.cost_estimate.toFixed(4)}` : "费用价格未配置；可在 .env 设置模型单价。"}</small></div>
+            {identity.owner_token && <p className="field-note">房主凭证保存在当前浏览器，清除浏览器数据后将无法管理房间。</p>}
+            {!room.closed_at && <div className="settings-block">
+              {identity.owner_token ? <button className="btn btn-primary btn-block" onClick={() => void startFinishReview()}><Check size={15} />结束讨论并生成纪要</button> : <p className="field-note">只有房主可以结束讨论并生成纪要。</p>}
+            </div>}
+            {identity.owner_token && <div className="settings-block danger-zone">
+              <button className="btn btn-block btn-danger-outline" onClick={() => { setRoomDeleteError(""); setSettingsOpen(false); setRoomDeleteOpen(true); }}><Trash2 size={15} />删除房间</button>
+              <p className="field-note">永久删除房间、消息、讨论资料和图片，删除后无法恢复。</p>
+            </div>}
+          </div>
         </div>
-        <div className="settings-block">
-          <p className="field">红队质疑</p>
-          <button className="red-team-setting" disabled={!identity.owner_token || Boolean(room.closed_at)} onClick={() => void toggleRedTeam()}>
-            <span><b>{room.red_team_enabled ? "已开启" : "已关闭"}</b><small>收敛阶段自动审查最多 {room.red_team_count}/3 次；也可用 /挑战 手动审查。</small></span>
-            <span className={`setting-switch ${room.red_team_enabled ? "setting-switch-on" : ""}`} aria-hidden="true"><i /></span>
-          </button>
-          {!identity.owner_token && <p className="field-note">只有房主可以修改红队设置。</p>}
-        </div>
-        <div className="settings-usage"><b>本次讨论用量</b><span>{(usage?.total_tokens || 0).toLocaleString("zh-CN")} tokens</span><small>{usage?.cost_configured ? `估算费用 ¥${usage.cost_estimate.toFixed(4)}` : "费用价格未配置；可在 .env 设置模型单价。"}</small></div>
-        {identity.owner_token && <p className="field-note">房主凭证保存在当前浏览器，清除浏览器数据后将无法管理房间。</p>}
-        {!room.closed_at && <div className="settings-block">
-          {identity.owner_token ? <button className="btn btn-primary btn-block" onClick={() => void startFinishReview()}><Check size={15} />结束讨论并生成纪要</button> : <p className="field-note">只有房主可以结束讨论并生成纪要。</p>}
-        </div>}
-        {identity.owner_token && <div className="settings-block danger-zone">
-          <button className="btn btn-block btn-danger-outline" onClick={() => { setRoomDeleteError(""); setSettingsOpen(false); setRoomDeleteOpen(true); }}><Trash2 size={15} />删除房间</button>
-          <p className="field-note">永久删除房间、消息、讨论资料和图片，删除后无法恢复。</p>
-        </div>}
       </section>
     </div>}
     {roomDeleteOpen && <div className="overlay" onClick={() => !roomDeleting && setRoomDeleteOpen(false)}>
