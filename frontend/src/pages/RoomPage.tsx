@@ -1,7 +1,7 @@
 import { Fragment, FormEvent, KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Virtuoso, VirtuosoHandle } from "react-virtuoso";
-import { ArrowDown, ArrowRight, ArrowUp, AtSign, Check, ChevronDown, Clipboard, ClipboardCheck, Clock3, Copy, Ellipsis, EyeOff, FilePlus2, FileText, History, ImagePlus, LoaderCircle, Menu, Mic, Reply, Search, Settings2, ThumbsDown, ThumbsUp, Trash2, Undo2, X } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUp, AtSign, Check, ChevronDown, Clipboard, ClipboardCheck, Clock3, Copy, Ellipsis, EyeOff, FilePlus2, FileText, History, ImagePlus, LoaderCircle, Menu, Mic, PanelLeft, Reply, Search, Settings2, ThumbsDown, ThumbsUp, Trash2, Undo2, X } from "lucide-react";
 import { api, FinishReview, Identity, Idea, IdeaStatus, LlmConfig, loadIdentity, Member, Message, Room, RoomDocument, RoomSearchResult, RoomUsage, saveIdentity, SummaryVersion, Todo } from "../lib/api";
 import { memberColor, memberColorAt } from "../lib/memberColor";
 import MarkdownContent from "../components/MarkdownContent";
@@ -103,6 +103,7 @@ export default function RoomPage() {
   const [thinkingSince, setThinkingSince] = useState<number | null>(null);
   const [streamingMessages, setStreamingMessages] = useState<{ stream_id: string; content: string; created_at: string }[]>([]);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => localStorage.getItem("roomai:sidebar-collapsed") === "1");
   const [newMessages, setNewMessages] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [search, setSearch] = useState("");
@@ -831,6 +832,14 @@ export default function RoomPage() {
     catch (err) { setError(err instanceof Error ? err.message : "撤回失败"); }
   }
 
+  function toggleSidebarCollapsed() {
+    setSidebarCollapsed((value) => {
+      const next = !value;
+      localStorage.setItem("roomai:sidebar-collapsed", next ? "1" : "0");
+      return next;
+    });
+  }
+
   async function togglePhase() {
     if (!room || room.closed_at || !identity?.owner_token) return;
     const phase = room.phase === "diverge" ? "converge" : "diverge";
@@ -1329,7 +1338,7 @@ export default function RoomPage() {
 
   return <main className="room">
     <div className={`side-scrim ${sidebarOpen ? "visible" : ""}`} onClick={() => setSidebarOpen(false)} />
-    <aside className={`sidebar ${sidebarOpen ? "open" : ""}`}>
+    <aside className={`sidebar ${sidebarOpen ? "open" : ""} ${sidebarCollapsed ? "collapsed" : ""}`}>
       <div className="side-top">
         <a className="brand" href="/"><BrandMark /><span>roomai</span></a>
         <button className="icon-btn mobile-side-close" onClick={() => setSidebarOpen(false)} aria-label="关闭侧栏"><X size={17} /></button>
@@ -1407,6 +1416,7 @@ export default function RoomPage() {
 
     <section className="main">
       <header className="topbar">
+        <button className={`icon-btn desktop-sidebar-toggle ${sidebarCollapsed ? "active" : ""}`} onClick={toggleSidebarCollapsed} aria-label={sidebarCollapsed ? "展开侧边栏" : "折叠侧边栏"} title={sidebarCollapsed ? "展开侧边栏" : "折叠侧边栏"} aria-expanded={!sidebarCollapsed}><PanelLeft size={17} /></button>
         <button className="icon-btn mobile-menu" onClick={() => setSidebarOpen(true)} aria-label="打开侧栏"><Menu size={19} /></button>
         <div className="topbar-title"><h1 title={room.topic}>{room.topic}</h1></div>
         <button className={`phase-btn ${room.phase === "converge" ? "phase-converge" : ""}`} onClick={togglePhase} disabled={!identity.owner_token || Boolean(room.closed_at)} title={identity.owner_token ? "点击切换讨论阶段" : "发散阶段"}><i />{room.phase === "diverge" ? "发散" : "收敛"}</button>

@@ -159,6 +159,7 @@ a { color: inherit; text-decoration: none; }
 
 /* 侧栏：浅灰底，内容收进白卡片 */
 .sidebar { position: relative; z-index: 6; width: 272px; flex: 0 0 272px; display: flex; flex-direction: column; padding: 16px 14px 12px; border-right: 1px solid var(--line-soft); background: var(--bg-subtle); overflow-y: auto; }
+@media (min-width: 761px) { .sidebar.collapsed { display: none; } }
 .side-top { display: flex; align-items: center; justify-content: space-between; padding: 2px 2px 20px; }
 .side-top .brand { font-size: 17px; }
 .side-top .brand-img { width: 22px; height: 22px; }
@@ -522,6 +523,7 @@ a { color: inherit; text-decoration: none; }
   .side-scrim.visible { position: fixed; z-index: 9; inset: 0; display: block; background: rgba(16, 35, 63, .32); }
   .mobile-side-close { display: inline-grid; }
   .mobile-menu { display: inline-grid; }
+  .desktop-sidebar-toggle { display: none; }
   .topbar { min-height: 54px; gap: 8px; padding: 0 12px; padding-top: env(safe-area-inset-top); }
   .topbar-title h1 { font-size: 13px; }
   .topbar .online, .topbar .mention-badge, .topbar .topbar-copy { display: none; }
